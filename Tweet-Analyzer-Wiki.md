@@ -27,7 +27,7 @@ Don't share it with anyone. Treat it like your password
     
 2.  Install Streamlit
     
-    We are building the Tweet Analyzer in Streamlit. Streamlit is an open-source python framework for building web apps**.** Install Streamlit by **pip** command. See the [link](https://docs.streamlit.io/library/get-started/installation) to know other ways of installing Stremlit
+    We are building the Tweet Analyzer in Streamlit. Streamlit is an open-source python framework for building web apps. Install Streamlit by **pip** command. See the [link](https://docs.streamlit.io/library/get-started/installation) to know other ways of installing Stremlit
     
     ```python
     pip install streamlit
@@ -58,7 +58,7 @@ Create a Python file app.py and add the following code for creating a heading, t
 import streamlit as st
 st.header("Tweet Analyzer")
 username = st.text_input("")
-submit_button = st.button('Submit')
+submit_button = st.button("Submit")
 
 ```
 
@@ -66,14 +66,15 @@ To run this app, type the commands **streamlit run app.py** in terminal. And the
 
 ![tweet0.png](Tweet%20Analyzer%20eaf0a1493fc6438e868952125ce3ab68/tweet0.png)
 
-## Fetch user details for a user
+## Fetch user details of a user
 
-To fetch the details of a user from Twitter, get **user_id** from the user name and we can use user_id to fetch other details of the user in tweepy
+To fetch the details of a user from Twitter, get **id** from the user name and we can use this id to fetch other details of the user in Tweepy
 
-1. So let's create a tweet_analyzer directory and add a twitter_actions.py file to it. In twitter_action.py create a tweepy client as shown.config is a python file where the API keys are stored 
-2. get_user_id() will return the user_id from username 
+1. So let's create a tweet_analyzer directory and add a twitter_actions.py file to it. In twitter_action.py create a Tweepy client as shown. config is a python file where the API keys are stored 
+2. The function get_user_id() will return the user_id from username 
 
 ```python
+#twitter_actions.py
 def get_client():
     client = tweepy.Client(bearer_token=config.BEARER_TOKEN,
                            consumer_key=config.CONSUMER_KEY,
@@ -89,7 +90,7 @@ def get_user_id(username):
     return user.data.id
 ```
 
-Call this from the app.py file to get user_id
+3. Call this from the app.py file to get user_id
 
 ```python
 #app.py
@@ -107,7 +108,7 @@ if submit_button:
 
 ```
 
-1. With  user_id ,fetch data from twitter_actions module by calling respective functions
+4. With  user_id fetch data from twitter_actions module by calling respective functions.
 
 ```python
 # app.py
@@ -116,9 +117,9 @@ if submit_button:
         
 ```
 
-- **user** is a dictionary containing followers count,following count, description of a user
+- **user** is a dictionary containing followers count, following count, description of a user
 
-The user_details() funcion uses [get_user](https://docs.tweepy.org/en/v4.5.0/api.html#tweepy.API.get_user)() method in Tweepy to fetch details of a user. 
+5. The user_details() function uses [get_user](https://docs.tweepy.org/en/v4.5.0/api.html#tweepy.API.get_user)() method in Tweepy to fetch details of a user. 
 
 ```python
 #twitter_actions.py
@@ -134,20 +135,20 @@ def user_details(username):
 
 ## Get Lists of a user
 
-To get the lists owned,followed and participated by the user, call the functions in twitter_actions.py as follows. 
+1. To get the lists owned, followed, and participated by the user, call the functions in twitter_actions.py as follows. 
 
 ```python
 #app.py				
-        list_owned = ta.get_lists_owned(user_id)
-        list_followed = ta.get_lists_followed(user_id)
-        list_membership  = ta.get_lists_membership(user_id)
+ list_owned = ta.get_lists_owned(user_id)
+ list_followed = ta.get_lists_followed(user_id)
+ list_membership  = ta.get_lists_membership(user_id)
 ```
 
-- **list_owned** is a data frame that contains lists owned by a user and no. of follower of each list
-- **list_followed** is a data frame that contains lists followed by a user and no. of followers of each list
-- **list_membership** is a data frame that contains lists that a user is a member of and no. of followers of each list
+- **list_owned** is a dictionary that contains lists owned by a user and no. of followers of each list
+- **list_followed** is a dictionary that contains lists followed by a user and no. of followers of each list
+- **list_membership** is a dictionary that contains lists that a user is a member of and no. of followers of each list
 
-As an example **get_lists_owned**() is shown below. Similarly other two functions also use Tweepy methods to fetch data. expansions are used to fetch followers count for each list. If user does not own any list the function return False.
+As an example **get_lists_owned**() is shown below. Similarly, the other two functions also use Tweepy methods to fetch data. Twwpy expansions are used to fetch followers count for each list. If the user does not own any list the function return False.
 
 ```python
 #twitter_actions.py
