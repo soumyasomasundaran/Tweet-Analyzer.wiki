@@ -165,13 +165,13 @@ def get_lists_owned(user_id):
 
 ## Get  Tweets
 
-find_original_tweets(user_id)  is the method to fetch tweets of the user
+To get tweets from the user find_original_tweets(user_id) function is called in app.py
 
 ```python
 tweets = get_tweets.find_original_tweets(user_id)
 ```
 
-To get more than 100 tweets, [pagination](https://docs.tweepy.org/en/v4.5.0/pagination.html) in Tweepy is used.
+To get more than 100 tweets, [pagination](https://docs.tweepy.org/en/v4.5.0/pagination.html) in Tweepy is used. No retweets and comments are retrieved here. For each tweet we also fetch the number of likes, a number of  retweets, and date created.
 
 ```python
 def pagination(user_id):
@@ -198,14 +198,14 @@ def get_original_tweets(user_id):
 
 ## Get Top Hashtags
 
-find_hashtags(user_id) function returns top 10 hashtags in all the tweets fetched.
+find_hashtags(user_id) function returns top 10 hashtags by the user.
 
 ```python
 #app.py
 top_hashtags = ta.find_hashtags(user_id)
 ```
 
-In the find_hashtags() function, we fetch **entities** along with all the tweets. And from the entity dictionary, only hashtags (if present) are stored in a hashtag_list. **top_10_hashtags()** will return most repeated 10 hashtags from this list. 
+In the find_hashtags() function, we fetch **entities** along with all the tweets. And from the entity dictionary,  hashtags (if present) are stored in a hashtag_list. **top_10_hashtags()** will return most repeated 10 hashtags from this list. 
 
 ```python
 def find_hashtags(user_id):
@@ -223,7 +223,7 @@ def find_hashtags(user_id):
 
 ## Displaying information
 
-To display all the data fetched, [display.py](http://display.py) is created and the following methods are defined
+To display all the data fetched, display.py is created and the following methods are defined
 
 - draw_divider: draws a line dividing sections
 - display_user_profile: displays description, followers count, following count as markdown
@@ -233,22 +233,21 @@ To display all the data fetched, [display.py](http://display.py) is created and 
 
 ## Draw Engagement Chart
 
-A file named [visualization.py](http://visualization.py) is created to write the logic to display the bar chart.
+1. A file named visualization.py is created to write the logic to display the bar chart.
 
-A function **find_engagement**() is defined which 
-
-1. will add an Engagement column to the tweets data frame according to the formula
+2. A function **find_engagement**() is defined which  will add an 'Engagement' column to the tweets data frame according to the formula
 
 ```python
 #visualization.py
-ef find_engagement(original_tweets_df):
+def find_engagement(original_tweets_df):
     original_tweets_df['Engagement'] = original_tweets_df['Favourites']*0.2 + original_tweets_df['Retweets']*0.8
     last_period_tweets = find_tweets_in_period(original_tweets_df,st.session_state['days'])[['Tweet','Engagement']]
     return last_period_tweets
 ```
 
-1. From this new data frame filter, only the tweets in the last ‘n’ days are fetched. This period of time is set by a session variable called ‘days’. Users will be provided with a selector to select the past ‘n’ number of days for which they want to display the engagement chart. Then start date is calculated by subtracting the number of days selected from today
-2. Then tweet data frame is filtered to fetch tweets between the start and end date. 
+3. From this new data frame, we filter only the tweets in the last ‘n’ days by calling the function find_tweets_in_period().
+- This period of time is set by a session variable called ‘days’. Users will be provided with a selector to select the past ‘n’ number of days for which they want to display the engagement chart. Then start date is calculated by subtracting the number of days selected from today
+- Then tweet data frame is filtered to fetch tweets between the start and end date. 
 
 ```python
 #visualization.py
@@ -265,7 +264,7 @@ def find_tweets_in_period(df,days):
 
 **last_period_tweets** will contain tweets and engagement columns for tweets in a selected period of time.
 
-In [display.py](http://display.py) draw_engagement() method calls this find_engagement() and displays the last_period tweets data frame as a plotly barchart.
+In display.py, the draw_engagement() function calls  find_engagement() and displays the last_period tweets data frame as a plotly barchart.
 
 ```python
 def draw_engagement_chart(tweets, c2):
@@ -287,9 +286,27 @@ def draw_engagement_chart(tweets, c2):
         )
         c2.plotly_chart(fig, use_container_width=True, height=800)
 ```
+## Session managing
+Since Streamlit runs the code from top to bottom every time we rerun, sessions need to be added to Streamlit. Otherwise when no. days are selected from the selector the page will be reset. So a session variable 'submit' is initially set to False. When the user presses the 'submit' button, set this variable to True. As long as the variable is True, tweets are read and the dashboard is displayed.
+ 
+changing app.py as follows
+```python
+#app.py
+if "submit" not in st.session_state:
+    st.session_state['submit'] = False
 
-## Screenshot
 
-![screen1.png](Tweet%20Analyzer%20eaf0a1493fc6438e868952125ce3ab68/screen1.png)
 
-![scree.png](Tweet%20Analyzer%20eaf0a1493fc6438e868952125ce3ab68/scree.png)
+if submit_button or st.session_state['submit']:
+    st.session_state['submit'] = True 
+    if not username:
+        st.warning("Please give an input")
+        st.stop()
+    with st.spinner('Reading Tweets.'):
+        try:
+            user_id = ta.get_user_id(username)
+        except:
+            st.error("User Not Found")
+            st.stop()
+            
+```
